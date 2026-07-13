@@ -43,6 +43,14 @@
                     @error('end_time') <p class="text-red-500 text-xs mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
+            <div class="mt-4 flex items-center gap-2">
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" wire:model="is_active" class="sr-only peer">
+                    <div class="w-9 h-5 bg-slate-200 peer-focus:ring-2 peer-focus:ring-primary-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-primary-600"></div>
+                </label>
+                <span class="text-sm font-semibold text-slate-700">Aktif</span>
+                <span class="text-xs text-slate-400">(quiz dapat dikerjakan mahasiswa)</span>
+            </div>
         </div>
 
         <div class="card p-6">

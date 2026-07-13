@@ -636,5 +636,31 @@
         @endauth
     </div>
     @stack('modals')
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('countdownTimer', (initialSeconds) => ({
+                seconds: initialSeconds,
+                interval: null,
+                formatted: '',
+                update() {
+                    if (this.seconds <= 0) {
+                        this.formatted = '00:00';
+                        clearInterval(this.interval);
+                        return;
+                    }
+                    const m = Math.floor(this.seconds / 60);
+                    const s = this.seconds % 60;
+                    this.formatted = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+                },
+                start() {
+                    this.update();
+                    this.interval = setInterval(() => {
+                        this.seconds--;
+                        this.update();
+                    }, 1000);
+                }
+            }));
+        });
+    </script>
 </body>
 </html>

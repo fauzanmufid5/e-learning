@@ -1,59 +1,125 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# E-Learning Platform
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Platform e-learning berbasis web untuk perguruan tinggi, dibangun dengan Laravel 12 dan Livewire 4.
 
-## About Laravel
+## Tech Stack
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Layer | Teknologi |
+|-------|-----------|
+| Backend | Laravel 12 + PHP 8.2 |
+| Frontend | Livewire 4.3 + Tailwind CSS + Alpine.js |
+| Build Tool | Vite 7.x |
+| Auth | Laravel Breeze |
+| Database | SQLite (default) / MySQL / PostgreSQL |
+| Backup | Spatie Laravel Backup |
+| Testing | Pest PHP |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Tiga Role Pengguna
+- **Admin** - Kelola user, semester, jadwal, backup, statistik, pengumuman
+- **Dosen** - Kelola mata kuliah, tugas, kuis, materi, bank soal, forum, nilai mahasiswa
+- **Mahasiswa** - Enroll mata kuliah, kumpulkan tugas, kerjakan kuis, lihat nilai, forum diskusi
 
-## Learning Laravel
+### Modul Aplikasi
+| Modul | Deskripsi |
+|-------|-----------|
+| Dashboard | Ringkasan data berdasarkan role pengguna |
+| Manajemen Mata Kuliah | CRUD mata kuliah, enrol/unenroll mahasiswa |
+| Modul & Materi | Struktur materi per mata kuliah dengan upload file |
+| Tugas & Pengumpulan | Pembuatan tugas, pengumpulan, penilaian (individu & bulk), export CSV |
+| Kuis & Soal | Kuis berbatas waktu, auto-grading, review jawaban, bank soal |
+| Forum Diskusi | Thread dan balasan per mata kuliah |
+| Pengumuman | Pengumuman berdasarkan tipe dan target role |
+| Kalender | Kalender interaktif dengan deadline tugas dan jadwal kuis |
+| Jadwal Kuliah | Jadwal mingguan untuk mahasiswa dan dosen |
+| Nilai & Progress | Transkrip nilai, progress per mata kuliah, monitoring dosen |
+| Notifikasi | Notifikasi berbasis database (4 tipe) |
+| Manajemen User | CRUD user dengan filter role |
+| Backup & Restore | Backup database dengan Spatie Laravel Backup |
+| Pengaturan | Konfigurasi aplikasi (nama, URL, session) |
+| Statistik | Analitik sistem untuk admin |
+| Activity Log | Log aktivitas pengguna |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+## Instalasi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Prasyarat
+- PHP >= 8.2
+- Composer
+- Node.js & NPM
+- SQLite / MySQL / PostgreSQL
 
-## Laravel Sponsors
+### Setup
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# Clone repository
+git clone <repository-url>
+cd e-learning
 
-### Premium Partners
+# Install dependencies PHP
+composer install
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+# Setup environment
+cp .env.example .env
+php artisan key:generate
 
-## Contributing
+# Setup database (SQLite default)
+touch database/database.sqlite
+php artisan migrate
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Seed data dummy
+php artisan db:seed
 
-## Code of Conduct
+# Install dependencies JS
+npm install
+npm run build
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Menjalankan Aplikasi
 
-## Security Vulnerabilities
+```bash
+# Jalankan semua layanan sekaligus (recommended)
+composer dev
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Atau jalankan manual
+php artisan serve
+npm run dev
+```
+
+### Data Dummy
+
+Jalankan `php artisan db:seed` untuk membuat data test:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@example.com | password |
+| Dosen | dosen1@example.com | password |
+| Mahasiswa | mahasiswa1@example.com | password |
+
+## Testing
+
+```bash
+php artisan test
+```
+
+## Struktur Database
+
+22 tabel yang mencakup:
+- **Users** dengan 3 role (admin, dosen, mahasiswa)
+- **Courses** dengan enrollments, modules, materials
+- **Assignments** dengan submissions dan rubric grades
+- **Quizzes** dengan questions, attempts, dan question bank
+- **Forum** dengan threads dan replies
+- **Announcements**, **Schedules**, **Semesters**, **Notifications**
+
+## Arsitektur
+
+- **43 Livewire Components** sebagai controller utama
+- **RoleMiddleware** untuk otorisasi berbasis role di route level
+- **4 Policies** (Course, Assignment, Quiz, Submission) untuk otorisasi model
+- **4 Notification types** (GradeReleased, NewAssignment, NewSubmission, QuizReminder)
+- **Scheduled Tasks** untuk backup harian dan cleanup session
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT License

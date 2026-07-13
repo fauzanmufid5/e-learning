@@ -109,9 +109,10 @@ class ScheduleManager extends Component
     public function render()
     {
         $schedules = Schedule::with('course')
-            ->orderByRaw("FIELD(day, 'senin','selasa','rabu','kamis','jumat','sabtu')")
-            ->orderBy('start_time')
-            ->get();
+            ->get()
+            ->sortBy(fn($s) => array_search($s->day, ['senin','selasa','rabu','kamis','jumat','sabtu']))
+            ->sortBy('start_time')
+            ->values();
 
         return view('livewire.schedule-manager', compact('schedules'));
     }

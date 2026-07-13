@@ -73,6 +73,12 @@
                transition-all duration-150;
     }
 
+    .btn-warning {
+        @apply inline-flex items-center justify-center px-5 py-2.5 bg-amber-500 text-white text-sm font-medium rounded-xl
+               hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2
+               transition-all duration-150;
+    }
+
     .btn-ghost {
         @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-xl
                text-slate-600 hover:text-slate-900 hover:bg-slate-100

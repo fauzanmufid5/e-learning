@@ -65,16 +65,17 @@
                             <svg class="w-4 h-4 inline-block mr-1.5 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             Review Jawaban
                         </a>
-                    @elseif($quiz['attempted'])
-                        <a href="{{ route('quizzes.review', [$quiz['course_id'], $quiz['id']]) }}" wire:navigate
+                    @elseif($quiz['attempted'] && !$quiz['submitted'])
+                        <a href="{{ route('quizzes.take', [$quiz['course_id'], $quiz['id']]) }}" wire:navigate
                             class="block w-full text-center px-4 py-2.5 rounded-xl text-sm font-medium
-                            bg-amber-500 hover:bg-amber-600 text-white transition-all duration-200">
-                            Selesaikan Kuis
+                            bg-primary-600 hover:bg-primary-700 text-white transition-all duration-200
+                            shadow-lg shadow-primary-500/20">
+                            Lanjutkan Kuis
                         </a>
                     @else
                         <span class="block w-full text-center px-4 py-2.5 rounded-xl text-sm font-medium
                             bg-slate-100 text-slate-400 cursor-not-allowed">
-                            Belum Tersedia
+                            {{ $quiz['unavailable_reason'] ?: 'Belum Tersedia' }}
                         </span>
                     @endif
                 </div>

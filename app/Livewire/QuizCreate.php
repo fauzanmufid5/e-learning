@@ -17,6 +17,7 @@ class QuizCreate extends Component
     public $start_time;
     public $end_time;
     public $max_score = 100;
+    public $is_active = true;
 
     public $questions = [];
 
@@ -62,6 +63,7 @@ class QuizCreate extends Component
             'start_time' => $this->start_time,
             'end_time' => $this->end_time,
             'max_score' => $this->max_score,
+            'is_active' => $this->is_active,
         ]);
 
         foreach ($this->questions as $index => $q) {

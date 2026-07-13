@@ -24,9 +24,10 @@ class StudentSchedule extends Component
         $this->schedules = Schedule::with('course')
             ->whereIn('course_id', $enrolledCourseIds)
             ->when($semesterName, fn($q) => $q->where('semester', $semesterName))
-            ->orderByRaw("FIELD(day, 'senin','selasa','rabu','kamis','jumat','sabtu')")
-            ->orderBy('start_time')
-            ->get();
+            ->get()
+            ->sortBy(fn($s) => array_search($s->day, ['senin','selasa','rabu','kamis','jumat','sabtu']))
+            ->sortBy('start_time')
+            ->values();
     }
 
     public function render()

@@ -10,10 +10,15 @@
                 <p class="text-sm text-slate-500 mt-0.5">Durasi: {{ $quiz->duration }} menit</p>
             </div>
             @if($attempt && !$attempt->submitted_at)
-            <div class="text-right">
+            @php
+                $endTime = $attempt->started_at->addMinutes($quiz->duration);
+                $secondsLeft = (int) max(0, now()->diffInSeconds($endTime, false));
+            @endphp
+            <div class="text-right" x-data="countdownTimer({{ $secondsLeft }})" x-init="start()">
                 <p class="text-xs text-slate-500">Waktu tersisa</p>
-                <p class="text-xl font-heading font-bold text-primary-600" wire:poll.1s>
-                    {{ max(0, now()->diffInMinutes($attempt->started_at->addMinutes($quiz->duration), false)) }} menit
+                <p class="text-xl font-heading font-bold"
+                   :class="seconds <= 60 ? 'text-red-600 animate-pulse' : 'text-primary-600'">
+                    <span x-text="formatted"></span>
                 </p>
             </div>
             @endif

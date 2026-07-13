@@ -37,6 +37,8 @@ use App\Livewire\DosenQuizOverview;
 use App\Livewire\DosenMaterialOverview;
 use App\Livewire\DosenForumOverview;
 use App\Livewire\QuizReview;
+use App\Livewire\QuizDetail;
+use App\Livewire\QuizEdit;
 use App\Livewire\SemesterManager;
 use App\Livewire\AnnouncementsManage;
 use App\Livewire\QuestionBankManager;
@@ -52,34 +54,63 @@ Route::get('/', function () {
 Route::get('/dashboard', Dashboard::class)->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
+    // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
-    // Calendar
+    // Calendar (all roles)
     Route::get('/calendar', Calendar::class)->name('calendar');
 
-    // User Management (admin only)
-    Route::get('/users', UserManagement::class)->name('users.index');
-
-    // Courses
+    // Courses (all roles)
     Route::get('/courses', CourseList::class)->name('courses.index');
-    Route::get('/courses/create', CourseCreate::class)->name('courses.create');
     Route::get('/courses/{courseId}', CourseDetail::class)->name('courses.show');
 
-    // Assignments
+    // Announcements (all roles)
+    Route::get('/announcements', Announcements::class)->name('announcements');
+
+    // Notification Inbox (all roles)
+    Route::get('/notifications', NotificationInbox::class)->name('notifications.inbox');
+
+    // Activity Log (all roles)
+    Route::get('/activity-log', ActivityLog::class)->name('activity-log');
+
+    // Help (all roles)
+    Route::get('/help', HelpPage::class)->name('help');
+
+    // Student Grades (all roles - shows own grades)
+    Route::get('/my-grades', StudentGrades::class)->name('student.grades');
+
+    // Quiz Review (all roles - component handles authorization)
+    Route::get('/courses/{courseId}/quizzes/{quizId}/review', QuizReview::class)->name('quizzes.review');
+});
+
+// === ADMIN ONLY ===
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/users', UserManagement::class)->name('users.index');
+    Route::get('/backup-manager', BackupManager::class)->name('backup-manager');
+    Route::get('/settings', Settings::class)->name('settings');
+    Route::get('/statistics', Statistics::class)->name('statistics');
+    Route::get('/admin/semesters', SemesterManager::class)->name('admin.semesters');
+    Route::get('/announcements/manage', AnnouncementsManage::class)->name('announcements.manage');
+});
+
+// === ADMIN & DOSEN ===
+Route::middleware(['auth', 'role:admin,dosen'])->group(function () {
+    // Course Management
+    Route::get('/courses/create', CourseCreate::class)->name('courses.create');
+
+    // Assignments (create/manage)
     Route::get('/courses/{courseId}/assignments', AssignmentList::class)->name('assignments.index');
     Route::get('/courses/{courseId}/assignments/create', AssignmentCreate::class)->name('assignments.create');
     Route::get('/courses/{courseId}/assignments/{assignmentId}', AssignmentDetail::class)->name('assignments.show');
-
-    // Submissions (grading)
     Route::get('/courses/{courseId}/assignments/{assignmentId}/submissions', SubmissionManager::class)->name('submissions.index');
 
-    // Quizzes
+    // Quizzes (create/manage)
     Route::get('/courses/{courseId}/quizzes', QuizList::class)->name('quizzes.index');
     Route::get('/courses/{courseId}/quizzes/create', QuizCreate::class)->name('quizzes.create');
-    Route::get('/courses/{courseId}/quizzes/{quizId}/take', QuizTake::class)->name('quizzes.take');
-    Route::get('/courses/{courseId}/quizzes/{quizId}/review', QuizReview::class)->name('quizzes.review');
+    Route::get('/courses/{courseId}/quizzes/{quizId}/detail', QuizDetail::class)->name('quizzes.detail');
+    Route::get('/courses/{courseId}/quizzes/{quizId}/edit', QuizEdit::class)->name('quizzes.edit');
 
     // Materials & Modules
     Route::get('/courses/{courseId}/materials', MaterialManager::class)->name('courses.materials');
@@ -88,27 +119,26 @@ Route::middleware('auth')->group(function () {
     // Student Progress
     Route::get('/courses/{courseId}/progress', CourseProgress::class)->name('courses.progress');
 
-    // Student Grades
-    Route::get('/my-grades', StudentGrades::class)->name('student.grades');
+    // Forum
+    Route::get('/courses/{courseId}/forum', ForumThread::class)->name('forum.index');
+    Route::get('/courses/{courseId}/forum/{threadId}', ForumDiscussion::class)->name('forum.show');
 
-    // Help
-    Route::get('/help', HelpPage::class)->name('help');
+    // Schedule Management
+    Route::get('/schedules/manage', ScheduleManager::class)->name('schedules.manage');
+});
 
-    // My Assignments & Quizzes (mahasiswa)
+// === MAHASISWA ONLY ===
+Route::middleware(['auth', 'role:mahasiswa'])->group(function () {
     Route::get('/my-assignments', MyAssignments::class)->name('my-assignments');
     Route::get('/my-quizzes', MyQuizzes::class)->name('my-quizzes');
+    Route::get('/my-schedule', StudentSchedule::class)->name('student.schedule');
 
-    // Announcements
-    Route::get('/announcements', Announcements::class)->name('announcements');
-    Route::get('/announcements/manage', AnnouncementsManage::class)->name('announcements.manage');
+    // Quiz Taking
+    Route::get('/courses/{courseId}/quizzes/{quizId}/take', QuizTake::class)->name('quizzes.take');
+});
 
-    // Activity Log
-    Route::get('/activity-log', ActivityLog::class)->name('activity-log');
-
-    // Notification Inbox
-    Route::get('/notifications', NotificationInbox::class)->name('notifications.inbox');
-
-    // Dosen-specific pages
+// === DOSEN ONLY ===
+Route::middleware(['auth', 'role:dosen'])->group(function () {
     Route::get('/dosen/submissions', DosenSubmissions::class)->name('dosen.submissions');
     Route::get('/dosen/student-grades', DosenStudentGrades::class)->name('dosen.student-grades');
     Route::get('/dosen/student-progress', DosenStudentProgress::class)->name('dosen.student-progress');
@@ -118,20 +148,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/dosen/forum', DosenForumOverview::class)->name('dosen.forum');
     Route::get('/dosen/question-bank', QuestionBankManager::class)->name('dosen.question-bank');
     Route::get('/dosen/schedule', DosenSchedule::class)->name('dosen.schedule');
-
-    // Admin-only pages
-    Route::get('/backup-manager', BackupManager::class)->name('backup-manager');
-    Route::get('/settings', Settings::class)->name('settings');
-    Route::get('/statistics', Statistics::class)->name('statistics');
-    Route::get('/admin/semesters', SemesterManager::class)->name('admin.semesters');
-    Route::get('/schedules/manage', ScheduleManager::class)->name('schedules.manage');
-
-    // Student schedule
-    Route::get('/my-schedule', StudentSchedule::class)->name('student.schedule');
-
-    // Forum
-    Route::get('/courses/{courseId}/forum', ForumThread::class)->name('forum.index');
-    Route::get('/courses/{courseId}/forum/{threadId}', ForumDiscussion::class)->name('forum.show');
 });
 
 require __DIR__.'/auth.php';

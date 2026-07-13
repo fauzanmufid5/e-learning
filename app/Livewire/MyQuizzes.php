@@ -36,6 +36,9 @@ class MyQuizzes extends Component
                     'score' => $attempt?->score,
                     'max_score' => $quiz->max_score,
                     'is_available' => $quiz->is_active && $quiz->start_time && $quiz->end_time && $quiz->start_time <= $now && $quiz->end_time >= $now,
+                    'unavailable_reason' => !$quiz->is_active ? 'Non-aktif oleh dosen'
+                        : ($now->lt($quiz->start_time) ? 'Mulai ' . $quiz->start_time->format('d M H:i')
+                        : ($now->gt($quiz->end_time) ? 'Sudah ditutup' : '')),
                 ];
             }
         }

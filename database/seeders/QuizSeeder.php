@@ -16,8 +16,9 @@ class QuizSeeder extends Seeder
             'description' => 'Quiz untuk menguji pemahaman dasar HTML',
             'duration' => 30,
             'start_time' => now(),
-            'end_time' => now()->addDays(7),
+            'end_time' => now()->addDays(30),
             'max_score' => 100,
+            'is_active' => true,
         ]);
 
         Question::create([

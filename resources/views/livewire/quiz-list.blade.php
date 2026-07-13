@@ -21,10 +21,23 @@
 
     <div class="space-y-4">
         @forelse($quizzes as $quiz)
+        @php
+            $attempt = $quiz->attempts->first();
+            $now = now();
+            $isActive = $quiz->is_active;
+            $isStarted = $now->gte($quiz->start_time);
+            $isEnded = $now->gt($quiz->end_time);
+            $isWithinWindow = $now->between($quiz->start_time, $quiz->end_time);
+        @endphp
         <div class="card-hover p-5">
             <div class="flex flex-col sm:flex-row justify-between items-start gap-3">
-                <div>
-                    <h3 class="font-semibold text-slate-800">{{ $quiz->title }}</h3>
+                <div class="flex-1">
+                    <div class="flex items-center gap-2">
+                        <h3 class="font-semibold text-slate-800">{{ $quiz->title }}</h3>
+                        @if(!$isActive)
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">Non-aktif</span>
+                        @endif
+                    </div>
                     <div class="flex items-center gap-3 mt-1.5">
                         <span class="text-xs text-slate-400 flex items-center gap-1">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -32,20 +45,31 @@
                         </span>
                         <span class="text-xs text-slate-400">{{ $quiz->start_time->format('d M H:i') }} - {{ $quiz->end_time->format('d M H:i') }}</span>
                     </div>
+                    @if(Auth::user()->role !== 'mahasiswa')
+                    <div class="flex items-center gap-3 mt-1.5">
+                        <span class="text-xs text-slate-400">{{ $quiz->questions->count() }} soal</span>
+                        <span class="text-xs text-slate-400">{{ $quiz->attempts->count() }} pencobaan</span>
+                    </div>
+                    @endif
                 </div>
-                <div class="flex items-center gap-3">
-                    @if(Auth::user()->role === 'mahasiswa')
-                        @php $attempt = $quiz->attempts->first(); @endphp
-                        @if($attempt)
-                            <span class="badge {{ $attempt->score !== null ? 'badge-success' : 'badge-warning' }}">
-                                {{ $attempt->score !== null ? 'Nilai: '.$attempt->score : 'Sedang dikerjakan' }}
-                            </span>
-                        @elseif(now()->between($quiz->start_time, $quiz->end_time))
+                <div class="flex items-center gap-2">
+                    @if(Auth::user()->role !== 'mahasiswa')
+                        <a href="{{ route('quizzes.detail', [$courseId, $quiz->id]) }}" wire:navigate class="btn-secondary btn-xs" title="Lihat Detail">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                        </a>
+                    @else
+                        @if($attempt && $attempt->submitted_at)
+                            <span class="badge badge-success">Nilai: {{ $attempt->score }}</span>
+                        @elseif($attempt && !$attempt->submitted_at)
+                            <a href="{{ route('quizzes.take', [$courseId, $quiz->id]) }}" wire:navigate class="btn-primary btn-xs">Lanjutkan</a>
+                        @elseif(!$isActive)
+                            <span class="text-xs text-slate-400">Non-aktif</span>
+                        @elseif(!$isStarted)
+                            <span class="text-xs text-slate-400">Mulai {{ $quiz->start_time->format('d M H:i') }}</span>
+                        @elseif($isWithinWindow)
                             <a href="{{ route('quizzes.take', [$courseId, $quiz->id]) }}" wire:navigate class="btn-success btn-xs">Kerjakan</a>
-                        @elseif(now()->lt($quiz->start_time))
-                            <span class="text-xs text-slate-400">Belum dimulai</span>
-                        @else
-                            <span class="badge-danger">Ditutup</span>
+                        @elseif($isEnded)
+                            <span class="badge badge-danger">Ditutup</span>
                         @endif
                     @endif
                 </div>
